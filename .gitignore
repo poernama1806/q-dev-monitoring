@@ -27,3 +27,6 @@ Thumbs.db
 # AWS
 .aws/
 credentials
+
+# Windows Zone Identifier files
+*:Zone.Identifier
