@@ -11,7 +11,8 @@ This script queries Q Developer analytics data stored in S3 and provides aggrega
 - Python 3.x
 - AWS CLI configured or AWS credentials available
 - Required Python packages: `boto3`
-- IAM permissions: `s3:GetObject`, `s3:ListBucket`
+- IAM permissions: `s3:GetObject`, `s3:ListBucket`, `identitystore:DescribeUser`, `identitystore:ListUsers`, `sso:ListInstances`
+- Access to IAM Identity Center (SSO) instance
 
 ## Installation
 
@@ -72,7 +73,8 @@ python3 query_user_messages.py 8 my-bucket us-west-2 MyProfile
 ## Output
 
 The script displays:
-- User ID
+- Username (from IAM Identity Center)
+- User ID (if different from username)
 - Total messages sent
 - Total messages interacted with
 - Results sorted by messages sent (descending)
@@ -81,11 +83,13 @@ Example output:
 ```
 Message Count Summary by User:
 ----------------------------------------------------------------------
-User: user-123
+User: john.doe
+User ID: user-123
 Messages Sent: 45
 Messages Interacted: 32
 ----------------------------------------------------------------------
-User: user-456
+User: jane.smith
+User ID: user-456
 Messages Sent: 23
 Messages Interacted: 18
 ----------------------------------------------------------------------
@@ -121,6 +125,15 @@ Required IAM policy:
                 "arn:aws:s3:::your-bucket-name",
                 "arn:aws:s3:::your-bucket-name/*"
             ]
+        },
+        {
+            "Effect": "Allow",
+            "Action": [
+                "identitystore:DescribeUser",
+                "identitystore:ListUsers",
+                "sso:ListInstances"
+            ],
+            "Resource": "*"
         }
     ]
 }

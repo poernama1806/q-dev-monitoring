@@ -119,6 +119,15 @@ Create an IAM policy with the following permissions:
                 "arn:aws:s3:::your-bucket-name",
                 "arn:aws:s3:::your-bucket-name/*"
             ]
+        },
+        {
+            "Effect": "Allow",
+            "Action": [
+                "identitystore:DescribeUser",
+                "identitystore:ListUsers",
+                "sso:ListInstances"
+            ],
+            "Resource": "*"
         }
     ]
 }

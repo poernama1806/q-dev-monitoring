@@ -2,6 +2,40 @@
 
 ## Functions
 
+### `get_identity_store_id(sso_admin_client)`
+
+Retrieves the Identity Store ID from AWS SSO Admin service.
+
+**Parameters:**
+- `sso_admin_client` (boto3.client): SSO Admin client instance
+
+**Returns:**
+- `str`: Identity Store ID if found, None otherwise
+
+**Example:**
+```python
+sso_admin_client = boto3.client('sso-admin')
+identity_store_id = get_identity_store_id(sso_admin_client)
+```
+
+### `get_username_from_user_id(identity_store_client, identity_store_id, user_id)`
+
+Retrieves username from IAM Identity Center using User ID.
+
+**Parameters:**
+- `identity_store_client` (boto3.client): Identity Store client instance
+- `identity_store_id` (str): Identity Store ID
+- `user_id` (str): User ID to look up
+
+**Returns:**
+- `str`: Username if found, original user_id if not found or no access
+
+**Example:**
+```python
+identity_store_client = boto3.client('identitystore')
+username = get_username_from_user_id(identity_store_client, identity_store_id, 'user-123')
+```
+
 ### `check_aws_access()`
 
 Validates AWS credentials and permissions before script execution.
@@ -29,11 +63,11 @@ Main function that queries S3 for Q Developer analytics data and aggregates user
 - `account_id` (str): AWS account ID used in the S3 path structure
 
 **Returns:**
-- `dict`: Dictionary with user IDs as keys and message statistics as values
+- `dict`: Dictionary with usernames as keys and message statistics as values
   ```python
   {
-      'user-123': {'sent': 45, 'interacted': 32},
-      'user-456': {'sent': 23, 'interacted': 18}
+      'john.doe': {'sent': 45, 'interacted': 32, 'user_id': 'user-123'},
+      'jane.smith': {'sent': 23, 'interacted': 18, 'user_id': 'user-456'}
   }
   ```
 
