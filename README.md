@@ -1,168 +1,74 @@
-# Q Developer User Analytics Query Script
+# Q Developer Monitoring Suite
 
-A Python script to analyze Q Developer user message analytics from AWS S3 storage.
+A comprehensive analytics and dashboard solution for AWS Q Developer usage monitoring.
 
-## Overview
+## Project Structure
 
-This script queries Q Developer analytics data stored in S3 and provides aggregated message statistics by user, including messages sent and messages interacted with.
-
-## Prerequisites
-
-- Python 3.x
-- AWS CLI configured or AWS credentials available
-- Required Python packages: `boto3`
-- IAM permissions: `s3:GetObject`, `s3:ListBucket`, `identitystore:DescribeUser`, `identitystore:ListUsers`, `sso:ListInstances`
-- Access to IAM Identity Center (SSO) instance
-
-## Installation
-
-1. Install dependencies:
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install boto3
+```
+q-dev-monitoring/
+├── analytics/              # Data collection and analysis
+│   └── query_user_messages.py
+├── dashboard/              # Web dashboard (in development)
+│   ├── frontend/           # React/Vue.js dashboard UI
+│   ├── backend/            # API and data processing
+│   └── infrastructure/     # AWS infrastructure as code
+├── docs/                   # Documentation
+│   ├── README.md           # Detailed analytics documentation
+│   ├── API.md              # API reference
+│   ├── INSTALL.md          # Installation guide
+│   ├── EXAMPLES.md         # Usage examples
+│   ├── DISCLAIMER.md       # Legal disclaimer
+│   └── LICENSE             # MIT License
+├── shared/                 # Common utilities and libraries
+└── venv/                   # Python virtual environment
 ```
 
-2. Configure AWS credentials (choose one):
+## Components
+
+### 📊 Analytics (Available)
+Query and analyze Q Developer user message statistics with username resolution from IAM Identity Center.
+
+**Quick Start:**
 ```bash
-# Option 1: AWS CLI
-aws configure
-
-# Option 2: Environment variables
-export AWS_ACCESS_KEY_ID=your-access-key
-export AWS_SECRET_ACCESS_KEY=your-secret-key
-export AWS_DEFAULT_REGION=your-region
-
-# Option 3: AWS Profile
-export AWS_PROFILE=your-profile-name
-
-# Option 4: AWS SSO
-aws sso login --profile your-sso-profile
-```
-
-## Usage
-
-### Interactive Mode
-```bash
+cd analytics
 python3 query_user_messages.py
 ```
 
-The script will prompt for:
-- S3 bucket name
-- AWS region (default: us-east-1)
-- Month filter (optional, 1-12 or blank for all months)
+### 🎯 Dashboard (In Development)
+Web-based dashboard for visualizing Q Developer analytics with real-time insights.
 
-### Command Line Arguments
-```bash
-python3 query_user_messages.py [month] [bucket_name] [region] [profile]
-```
+**Status:** Feature branch `feature/dashboard` - Coming soon!
 
-### Examples
+## Getting Started
 
-```bash
-# All months with default settings
-python3 query_user_messages.py
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/poernama1806/q-dev-monitoring.git
+   cd q-dev-monitoring
+   ```
 
-# August data only
-python3 query_user_messages.py 8
+2. **Set up analytics:**
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   pip install boto3
+   cd analytics
+   python3 query_user_messages.py
+   ```
 
-# Custom bucket and region
-python3 query_user_messages.py 8 my-bucket us-west-2 MyProfile
-```
+3. **View documentation:**
+   See [docs/README.md](docs/README.md) for detailed analytics documentation.
 
-## Output
+## Development
 
-The script displays:
-- Username (from IAM Identity Center)
-- User ID (if different from username)
-- Total messages sent
-- Total messages interacted with
-- Results sorted by messages sent (descending)
+- **Main branch:** Stable releases
+- **Feature branches:** Active development
+- **Current work:** Dashboard development in `feature/dashboard`
 
-Example output:
-```
-Message Count Summary by User:
-----------------------------------------------------------------------
-User: john.doe
-User ID: user-123
-Messages Sent: 45
-Messages Interacted: 32
-----------------------------------------------------------------------
-User: jane.smith
-User ID: user-456
-Messages Sent: 23
-Messages Interacted: 18
-----------------------------------------------------------------------
-```
+## License
 
-## Data Structure
-
-The script expects CSV files in S3 with the following structure:
-- Path: `metrics/AWSLogs/{account_id}/QDeveloperLogs/by_user_analytic/{region}/2025/{month}/`
-- CSV columns: `UserId`, `Chat_MessagesSent`, `Chat_MessagesInteracted`
-
-## Error Handling
-
-- **AWS Access**: Script validates credentials before execution
-- **Missing Files**: Continues processing if individual CSV files fail
-- **Invalid Data**: Skips non-numeric values in message counts
-- **Empty Results**: Displays message if no data found
-
-## IAM Permissions
-
-Required IAM policy:
-```json
-{
-    "Version": "2012-10-17",
-    "Statement": [
-        {
-            "Effect": "Allow",
-            "Action": [
-                "s3:GetObject",
-                "s3:ListBucket"
-            ],
-            "Resource": [
-                "arn:aws:s3:::your-bucket-name",
-                "arn:aws:s3:::your-bucket-name/*"
-            ]
-        },
-        {
-            "Effect": "Allow",
-            "Action": [
-                "identitystore:DescribeUser",
-                "identitystore:ListUsers",
-                "sso:ListInstances"
-            ],
-            "Resource": "*"
-        }
-    ]
-}
-```
-
-## Troubleshooting
-
-### Common Issues
-
-1. **No AWS credentials**: Configure using one of the methods above
-2. **Access denied**: Verify IAM permissions for the S3 bucket
-3. **No data found**: Check bucket name, region, and file paths
-4. **Import errors**: Ensure boto3 is installed in your environment
-
-### Debug Mode
-
-Add debug output by modifying the script:
-```python
-print(f"Processing file: {obj['Key']}")
-```
+MIT License - See [docs/LICENSE](docs/LICENSE) for details.
 
 ## Disclaimer
 
-⚠️ **Important**: This tool is provided "AS IS" for educational and analytical purposes. Users are solely responsible for AWS costs, data security, compliance, and proper usage. See [DISCLAIMER.md](DISCLAIMER.md) for full terms.
-
-## Script Structure
-
-- `check_aws_access()`: Validates AWS credentials
-- `query_user_messages()`: Main processing function
-- Interactive input handling
-- CSV parsing and data aggregation
-- Results display and formatting
+⚠️ Users are responsible for AWS costs, security, and compliance. See [docs/DISCLAIMER.md](docs/DISCLAIMER.md) for full terms.
