@@ -1,0 +1,1028 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<repository>
+<repository_structure>
+  <file name="LICENSE"/>
+  <file name="EXAMPLES.md"/>
+  <file name="README.md"/>
+  <file name="INSTALL.md"/>
+  <file name=".gitignore"/>
+  <file name="query_user_messages.py:Zone.Identifier"/>
+  <file name="API.md"/>
+</repository_structure>
+<repository_files>
+  <file>
+    
+  
+    <path>LICENSE</path>
+    
+  
+    <content>MIT License
+
+Copyright (c) 2025 Q Developer Analytics
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</content>
+    
+
+  </file>
+  <file>
+    
+  
+    <path>EXAMPLES.md</path>
+    
+  
+    <content># Usage Examples
+
+## Basic Usage
+
+### Interactive Mode
+
+```bash
+$ python3 query_user_messages.py
+Q Developer Analytics Query
+==============================
+✓ AWS Access verified - Account: 506314646276, User: user-01
+
+Enter S3 bucket name: q-dev-monitoring-demo
+Enter AWS region (default: us-east-1): us-east-1
+Enter month (1-12) or press Enter for all months: 
+
+Configuration:
+  Bucket: q-dev-monitoring-demo
+  Region: us-east-1
+  Month: All available data
+--------------------------------------------------
+Message Count Summary by User:
+----------------------------------------------------------------------
+User: user-abc123
+Messages Sent: 156
+Messages Interacted: 89
+----------------------------------------------------------------------
+User: user-def456
+Messages Sent: 78
+Messages Interacted: 45
+----------------------------------------------------------------------
+```
+
+### Specific Month Query
+
+```bash
+$ python3 query_user_messages.py
+Q Developer Analytics Query
+==============================
+✓ AWS Access verified - Account: 506314646276, User: user-01
+
+Enter S3 bucket name: q-dev-monitoring-demo
+Enter AWS region (default: us-east-1): 
+Enter month (1-12) or press Enter for all months: 8
+
+Configuration:
+  Bucket: q-dev-monitoring-demo
+  Region: us-east-1
+  Month: 08/2025
+--------------------------------------------------
+Message Count Summary by User:
+----------------------------------------------------------------------
+User: user-abc123
+Messages Sent: 45
+Messages Interacted: 28
+----------------------------------------------------------------------
+```
+
+## Command Line Usage
+
+### All Months
+```bash
+python3 query_user_messages.py
+```
+
+### Specific Month
+```bash
+# Query August data
+python3 query_user_messages.py 8
+
+# Query December data  
+python3 query_user_messages.py 12
+```
+
+### Custom Bucket and Region
+```bash
+python3 query_user_messages.py 8 my-analytics-bucket us-west-2
+```
+
+### Using Different AWS Profile
+```bash
+export AWS_PROFILE=production
+python3 query_user_messages.py 8 prod-bucket us-east-1
+```
+
+## Automation Examples
+
+### Bash Script for Monthly Reports
+
+```bash
+#!/bin/bash
+# monthly_report.sh
+
+BUCKET=&quot;q-dev-monitoring-demo&quot;
+REGION=&quot;us-east-1&quot;
+MONTH=$(date +%m)
+
+echo &quot;Generating Q Developer Analytics Report for Month: $MONTH&quot;
+echo &quot;==================================================&quot;
+
+cd /path/to/q-dashboard
+source venv/bin/activate
+
+python3 query_user_messages.py $MONTH $BUCKET $REGION &gt; &quot;report_$(date +%Y%m).txt&quot;
+
+echo &quot;Report saved to: report_$(date +%Y%m).txt&quot;
+```
+
+### Cron Job Setup
+
+```bash
+# Edit crontab
+crontab -e
+
+# Add monthly report generation (1st day of each month at 9 AM)
+0 9 1 * * /path/to/monthly_report.sh
+
+# Add weekly report for current month (every Monday at 8 AM)
+0 8 * * 1 cd /path/to/q-dashboard &amp;&amp; source venv/bin/activate &amp;&amp; python3 query_user_messages.py $(date +%m) q-dev-monitoring-demo us-east-1
+```
+
+### Python Wrapper Script
+
+```python
+#!/usr/bin/env python3
+&quot;&quot;&quot;
+Automated Q Developer Analytics Runner
+&quot;&quot;&quot;
+
+import subprocess
+import sys
+from datetime import datetime
+
+def run_analytics(month=None, bucket=&quot;q-dev-monitoring-demo&quot;, region=&quot;us-east-1&quot;):
+    &quot;&quot;&quot;Run analytics query and return results&quot;&quot;&quot;
+    
+    cmd = [&quot;python3&quot;, &quot;query_user_messages.py&quot;]
+    
+    if month:
+        cmd.append(str(month))
+        cmd.append(bucket)
+        cmd.append(region)
+    
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+        return result.stdout
+    except subprocess.CalledProcessError as e:
+        print(f&quot;Error running analytics: {e}&quot;)
+        return None
+
+if __name__ == &quot;__main__&quot;:
+    current_month = datetime.now().month
+    
+    print(&quot;Running Q Developer Analytics...&quot;)
+    output = run_analytics(month=current_month)
+    
+    if output:
+        # Save to file
+        filename = f&quot;analytics_{datetime.now().strftime('%Y%m%d')}.txt&quot;
+        with open(filename, 'w') as f:
+            f.write(output)
+        print(f&quot;Results saved to: {filename}&quot;)
+    else:
+        sys.exit(1)
+```
+
+## Output Formats
+
+### Standard Console Output
+
+```
+Message Count Summary by User:
+----------------------------------------------------------------------
+User: user-abc123
+Messages Sent: 156
+Messages Interacted: 89
+----------------------------------------------------------------------
+User: user-def456
+Messages Sent: 78
+Messages Interacted: 45
+----------------------------------------------------------------------
+User: user-ghi789
+Messages Sent: 34
+Messages Interacted: 22
+----------------------------------------------------------------------
+```
+
+### Redirected to File
+
+```bash
+# Save output to file
+python3 query_user_messages.py &gt; analytics_report.txt
+
+# Append timestamp
+python3 query_user_messages.py &gt; &quot;report_$(date +%Y%m%d_%H%M%S).txt&quot;
+```
+
+### CSV Export (Modified Script)
+
+To export as CSV, modify the display section in `query_user_messages.py`:
+
+```python
+# Add this after the existing display code
+import csv
+
+# Export to CSV
+with open('user_analytics.csv', 'w', newline='') as csvfile:
+    writer = csv.writer(csvfile)
+    writer.writerow(['User ID', 'Messages Sent', 'Messages Interacted'])
+    
+    for user_id, totals in sorted(user_totals.items(), key=lambda x: x[1]['sent'], reverse=True):
+        writer.writerow([user_id, totals['sent'], totals['interacted']])
+
+print(&quot;Data exported to user_analytics.csv&quot;)
+```
+
+## Error Scenarios
+
+### No AWS Credentials
+
+```bash
+$ python3 query_user_messages.py
+Q Developer Analytics Query
+==============================
+✗ AWS Access failed: Unable to locate credentials
+
+To run this script, you need AWS access. Please do ONE of the following:
+...
+```
+
+### Invalid Bucket Name
+
+```bash
+$ python3 query_user_messages.py
+Q Developer Analytics Query
+==============================
+✓ AWS Access verified - Account: 506314646276, User: user-01
+
+Enter S3 bucket name: invalid-bucket
+Enter AWS region (default: us-east-1): 
+Enter month (1-12) or press Enter for all months: 
+
+Configuration:
+  Bucket: invalid-bucket
+  Region: us-east-1
+  Month: All available data
+--------------------------------------------------
+Error processing metrics/AWSLogs/506314646276/QDeveloperLogs/by_user_analytic/: NoSuchBucket
+Message Count Summary by User:
+----------------------------------------------------------------------
+```
+
+### No Data Found
+
+```bash
+Configuration:
+  Bucket: q-dev-monitoring-demo
+  Region: us-east-1
+  Month: 13/2025
+--------------------------------------------------
+Message Count Summary by User:
+----------------------------------------------------------------------
+```
+
+## Integration Examples
+
+### With AWS Lambda
+
+```python
+import json
+import boto3
+from query_user_messages import query_user_messages
+
+def lambda_handler(event, context):
+    &quot;&quot;&quot;Lambda function to run Q Developer analytics&quot;&quot;&quot;
+    
+    month = event.get('month')
+    bucket = event.get('bucket', 'q-dev-monitoring-demo')
+    region = event.get('region', 'us-east-1')
+    
+    try:
+        results = query_user_messages(month, bucket, region)
+        
+        return {
+            'statusCode': 200,
+            'body': json.dumps({
+                'message': 'Analytics completed successfully',
+                'user_count': len(results),
+                'total_messages': sum(user['sent'] for user in results.values())
+            })
+        }
+    except Exception as e:
+        return {
+            'statusCode': 500,
+            'body': json.dumps({'error': str(e)})
+        }
+```
+
+### With Jupyter Notebook
+
+```python
+# Cell 1: Setup
+import sys
+sys.path.append('/path/to/q-dashboard')
+from query_user_messages import query_user_messages
+
+# Cell 2: Run Analysis
+results = query_user_messages(month=8, bucket_name='q-dev-monitoring-demo')
+
+# Cell 3: Data Visualization
+import matplotlib.pyplot as plt
+import pandas as pd
+
+# Convert to DataFrame
+df = pd.DataFrame.from_dict(results, orient='index')
+df.reset_index(inplace=True)
+df.columns = ['User', 'Messages Sent', 'Messages Interacted']
+
+# Plot
+plt.figure(figsize=(12, 6))
+plt.bar(df['User'][:10], df['Messages Sent'][:10])
+plt.title('Top 10 Users by Messages Sent')
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+```</content>
+    
+
+  </file>
+  <file>
+    
+  
+    <path>README.md</path>
+    
+  
+    <content># Q Developer User Analytics Query Script
+
+A Python script to analyze Q Developer user message analytics from AWS S3 storage.
+
+## Overview
+
+This script queries Q Developer analytics data stored in S3 and provides aggregated message statistics by user, including messages sent and messages interacted with.
+
+## Prerequisites
+
+- Python 3.x
+- AWS CLI configured or AWS credentials available
+- Required Python packages: `boto3`
+- IAM permissions: `s3:GetObject`, `s3:ListBucket`, `identitystore:DescribeUser`, `identitystore:ListUsers`, `sso:ListInstances`
+- Access to IAM Identity Center (SSO) instance
+
+## Installation
+
+1. Install dependencies:
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install boto3
+```
+
+2. Configure AWS credentials (choose one):
+```bash
+# Option 1: AWS CLI
+aws configure
+
+# Option 2: Environment variables
+export AWS_ACCESS_KEY_ID=your-access-key
+export AWS_SECRET_ACCESS_KEY=your-secret-key
+export AWS_DEFAULT_REGION=your-region
+
+# Option 3: AWS Profile
+export AWS_PROFILE=your-profile-name
+
+# Option 4: AWS SSO
+aws sso login --profile your-sso-profile
+```
+
+## Usage
+
+### Interactive Mode
+```bash
+python3 query_user_messages.py
+```
+
+The script will prompt for:
+- S3 bucket name
+- AWS region (default: us-east-1)
+- Month filter (optional, 1-12 or blank for all months)
+
+### Command Line Arguments
+```bash
+python3 query_user_messages.py [month] [bucket_name] [region] [profile]
+```
+
+### Examples
+
+```bash
+# All months with default settings
+python3 query_user_messages.py
+
+# August data only
+python3 query_user_messages.py 8
+
+# Custom bucket and region
+python3 query_user_messages.py 8 my-bucket us-west-2 MyProfile
+```
+
+## Output
+
+The script displays:
+- Username (from IAM Identity Center)
+- User ID (if different from username)
+- Total messages sent
+- Total messages interacted with
+- Results sorted by messages sent (descending)
+
+Example output:
+```
+Message Count Summary by User:
+----------------------------------------------------------------------
+User: john.doe
+User ID: user-123
+Messages Sent: 45
+Messages Interacted: 32
+----------------------------------------------------------------------
+User: jane.smith
+User ID: user-456
+Messages Sent: 23
+Messages Interacted: 18
+----------------------------------------------------------------------
+```
+
+## Data Structure
+
+The script expects CSV files in S3 with the following structure:
+- Path: `metrics/AWSLogs/{account_id}/QDeveloperLogs/by_user_analytic/{region}/2025/{month}/`
+- CSV columns: `UserId`, `Chat_MessagesSent`, `Chat_MessagesInteracted`
+
+## Error Handling
+
+- **AWS Access**: Script validates credentials before execution
+- **Missing Files**: Continues processing if individual CSV files fail
+- **Invalid Data**: Skips non-numeric values in message counts
+- **Empty Results**: Displays message if no data found
+
+## IAM Permissions
+
+Required IAM policy:
+```json
+{
+    &quot;Version&quot;: &quot;2012-10-17&quot;,
+    &quot;Statement&quot;: [
+        {
+            &quot;Effect&quot;: &quot;Allow&quot;,
+            &quot;Action&quot;: [
+                &quot;s3:GetObject&quot;,
+                &quot;s3:ListBucket&quot;
+            ],
+            &quot;Resource&quot;: [
+                &quot;arn:aws:s3:::your-bucket-name&quot;,
+                &quot;arn:aws:s3:::your-bucket-name/*&quot;
+            ]
+        },
+        {
+            &quot;Effect&quot;: &quot;Allow&quot;,
+            &quot;Action&quot;: [
+                &quot;identitystore:DescribeUser&quot;,
+                &quot;identitystore:ListUsers&quot;,
+                &quot;sso:ListInstances&quot;
+            ],
+            &quot;Resource&quot;: &quot;*&quot;
+        }
+    ]
+}
+```
+
+## Troubleshooting
+
+### Common Issues
+
+1. **No AWS credentials**: Configure using one of the methods above
+2. **Access denied**: Verify IAM permissions for the S3 bucket
+3. **No data found**: Check bucket name, region, and file paths
+4. **Import errors**: Ensure boto3 is installed in your environment
+
+### Debug Mode
+
+Add debug output by modifying the script:
+```python
+print(f&quot;Processing file: {obj['Key']}&quot;)
+```
+
+## Script Structure
+
+- `check_aws_access()`: Validates AWS credentials
+- `query_user_messages()`: Main processing function
+- Interactive input handling
+- CSV parsing and data aggregation
+- Results display and formatting</content>
+    
+
+  </file>
+  <file>
+    
+  
+    <path>INSTALL.md</path>
+    
+  
+    <content># Installation Guide
+
+## System Requirements
+
+- Python 3.6 or higher
+- Internet connection for package installation
+- AWS account with appropriate permissions
+
+## Step-by-Step Installation
+
+### 1. Clone or Download the Script
+
+```bash
+# If using git
+git clone &lt;repository-url&gt;
+cd q-dashboard
+
+# Or download the script directly
+wget &lt;script-url&gt;/query_user_messages.py
+```
+
+### 2. Set Up Python Environment
+
+#### Option A: Virtual Environment (Recommended)
+```bash
+# Create virtual environment
+python3 -m venv venv
+
+# Activate virtual environment
+source venv/bin/activate  # Linux/macOS
+# or
+venv\Scripts\activate     # Windows
+
+# Install dependencies
+pip install boto3
+```
+
+#### Option B: System-wide Installation
+```bash
+# Install boto3 globally
+pip3 install boto3
+```
+
+### 3. Configure AWS Credentials
+
+Choose one of the following methods:
+
+#### Method 1: AWS CLI Configuration
+```bash
+# Install AWS CLI if not already installed
+pip install awscli
+
+# Configure credentials
+aws configure
+```
+
+When prompted, enter:
+- AWS Access Key ID
+- AWS Secret Access Key
+- Default region name (e.g., us-east-1)
+- Default output format (json)
+
+#### Method 2: Environment Variables
+```bash
+export AWS_ACCESS_KEY_ID=your-access-key-id
+export AWS_SECRET_ACCESS_KEY=your-secret-access-key
+export AWS_DEFAULT_REGION=us-east-1
+```
+
+#### Method 3: AWS Profile
+```bash
+# Set up named profile in ~/.aws/credentials
+[your-profile-name]
+aws_access_key_id = your-access-key-id
+aws_secret_access_key = your-secret-access-key
+region = us-east-1
+
+# Use the profile
+export AWS_PROFILE=your-profile-name
+```
+
+#### Method 4: AWS SSO
+```bash
+# Configure SSO profile
+aws configure sso
+
+# Login when needed
+aws sso login --profile your-sso-profile
+export AWS_PROFILE=your-sso-profile
+```
+
+### 4. Verify Installation
+
+```bash
+# Test AWS access
+python3 -c &quot;import boto3; print('boto3 version:', boto3.__version__)&quot;
+
+# Test script
+python3 query_user_messages.py
+```
+
+## IAM Permissions Setup
+
+### Required Permissions
+
+Create an IAM policy with the following permissions:
+
+```json
+{
+    &quot;Version&quot;: &quot;2012-10-17&quot;,
+    &quot;Statement&quot;: [
+        {
+            &quot;Effect&quot;: &quot;Allow&quot;,
+            &quot;Action&quot;: [
+                &quot;s3:GetObject&quot;,
+                &quot;s3:ListBucket&quot;
+            ],
+            &quot;Resource&quot;: [
+                &quot;arn:aws:s3:::your-bucket-name&quot;,
+                &quot;arn:aws:s3:::your-bucket-name/*&quot;
+            ]
+        },
+        {
+            &quot;Effect&quot;: &quot;Allow&quot;,
+            &quot;Action&quot;: [
+                &quot;identitystore:DescribeUser&quot;,
+                &quot;identitystore:ListUsers&quot;,
+                &quot;sso:ListInstances&quot;
+            ],
+            &quot;Resource&quot;: &quot;*&quot;
+        }
+    ]
+}
+```
+
+### Attach Policy to User/Role
+
+#### For IAM User:
+1. Go to IAM Console → Users
+2. Select your user
+3. Click &quot;Add permissions&quot; → &quot;Attach existing policies directly&quot;
+4. Create and attach the policy above
+
+#### For IAM Role (EC2/Lambda):
+1. Go to IAM Console → Roles
+2. Select your role
+3. Click &quot;Attach policies&quot;
+4. Create and attach the policy above
+
+## Troubleshooting Installation
+
+### Common Issues
+
+#### 1. Python Not Found
+```bash
+# Check Python installation
+python3 --version
+
+# Install Python if missing (Ubuntu/Debian)
+sudo apt update
+sudo apt install python3 python3-pip python3-venv
+```
+
+#### 2. Permission Denied (pip)
+```bash
+# Use virtual environment instead of system-wide installation
+python3 -m venv venv
+source venv/bin/activate
+pip install boto3
+```
+
+#### 3. AWS CLI Not Found
+```bash
+# Install AWS CLI
+pip install awscli
+# or
+curl &quot;https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip&quot; -o &quot;awscliv2.zip&quot;
+unzip awscliv2.zip
+sudo ./aws/install
+```
+
+#### 4. Boto3 Import Error
+```bash
+# Ensure you're in the correct environment
+source venv/bin/activate
+pip install --upgrade boto3
+```
+
+#### 5. AWS Credentials Error
+```bash
+# Verify credentials are configured
+aws sts get-caller-identity
+
+# If using profile
+aws sts get-caller-identity --profile your-profile-name
+```
+
+### Verification Commands
+
+```bash
+# Check Python and pip
+python3 --version
+pip3 --version
+
+# Check boto3 installation
+python3 -c &quot;import boto3; print('Success')&quot;
+
+# Check AWS credentials
+aws sts get-caller-identity
+
+# Test S3 access (replace with your bucket)
+aws s3 ls s3://your-bucket-name/
+```
+
+## Platform-Specific Notes
+
+### Linux/Ubuntu
+```bash
+# Install system dependencies
+sudo apt update
+sudo apt install python3 python3-pip python3-venv
+
+# Some systems may need
+sudo apt install python3-dev
+```
+
+### macOS
+```bash
+# Install Python via Homebrew
+brew install python3
+
+# Or use system Python
+python3 -m pip install --user boto3
+```
+
+### Windows
+```powershell
+# Install Python from python.org
+# Then use Command Prompt or PowerShell
+python -m venv venv
+venv\Scripts\activate
+pip install boto3
+```
+
+## Next Steps
+
+After successful installation:
+
+1. Run the script: `python3 query_user_messages.py`
+2. Follow the interactive prompts
+3. Review the output and verify data accuracy
+4. Set up automated runs if needed (see README.md)</content>
+    
+
+  </file>
+  <file>
+    
+  
+    <path>.gitignore</path>
+    
+  
+    <content># Virtual Environment
+venv/
+env/
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# AWS
+.aws/
+credentials
+
+# Windows Zone Identifier files
+*:Zone.Identifier</content>
+    
+
+  </file>
+  <file>
+    
+  
+    <path>query_user_messages.py:Zone.Identifier</path>
+    
+  
+    <content>[ZoneTransfer]
+ZoneId=3</content>
+    
+
+  </file>
+  <file>
+    
+  
+    <path>API.md</path>
+    
+  
+    <content># API Documentation
+
+## Functions
+
+### `get_identity_store_id(sso_admin_client)`
+
+Retrieves the Identity Store ID from AWS SSO Admin service.
+
+**Parameters:**
+- `sso_admin_client` (boto3.client): SSO Admin client instance
+
+**Returns:**
+- `str`: Identity Store ID if found, None otherwise
+
+**Example:**
+```python
+sso_admin_client = boto3.client('sso-admin')
+identity_store_id = get_identity_store_id(sso_admin_client)
+```
+
+### `get_username_from_user_id(identity_store_client, identity_store_id, user_id)`
+
+Retrieves username from IAM Identity Center using User ID.
+
+**Parameters:**
+- `identity_store_client` (boto3.client): Identity Store client instance
+- `identity_store_id` (str): Identity Store ID
+- `user_id` (str): User ID to look up
+
+**Returns:**
+- `str`: Username if found, original user_id if not found or no access
+
+**Example:**
+```python
+identity_store_client = boto3.client('identitystore')
+username = get_username_from_user_id(identity_store_client, identity_store_id, 'user-123')
+```
+
+### `check_aws_access()`
+
+Validates AWS credentials and permissions before script execution.
+
+**Returns:**
+- `bool`: True if AWS access is configured, False otherwise
+
+**Raises:**
+- Prints detailed error messages and setup instructions if credentials are missing
+
+**Example:**
+```python
+if not check_aws_access():
+    sys.exit(1)
+```
+
+### `query_user_messages(month=None, bucket_name='q-dev-monitoring-demo', region='us-east-1', account_id='506314646276')`
+
+Main function that queries S3 for Q Developer analytics data and aggregates user message statistics.
+
+**Parameters:**
+- `month` (int, optional): Filter data by specific month (1-12). If None, processes all available months
+- `bucket_name` (str): S3 bucket containing the analytics data
+- `region` (str): AWS region for S3 operations
+- `account_id` (str): AWS account ID used in the S3 path structure
+
+**Returns:**
+- `dict`: Dictionary with usernames as keys and message statistics as values
+  ```python
+  {
+      'john.doe': {'sent': 45, 'interacted': 32, 'user_id': 'user-123'},
+      'jane.smith': {'sent': 23, 'interacted': 18, 'user_id': 'user-456'}
+  }
+  ```
+
+**Data Processing:**
+1. Lists CSV files in S3 bucket with prefix matching the account/region/month pattern
+2. Downloads and parses each CSV file
+3. Aggregates message counts per user across all files
+4. Displays results sorted by messages sent (descending)
+
+**Error Handling:**
+- Continues processing if individual CSV files fail to download or parse
+- Skips non-numeric values in message count columns
+- Prints error messages for failed file operations
+
+**Example:**
+```python
+# Query all months
+results = query_user_messages(bucket_name='my-bucket', region='us-west-2')
+
+# Query specific month
+results = query_user_messages(month=8, bucket_name='my-bucket')
+```
+
+## Data Schema
+
+### Input CSV Format
+
+Expected CSV structure in S3:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| UserId | string | Unique identifier for the user |
+| Chat_MessagesSent | integer | Number of messages sent by user |
+| Chat_MessagesInteracted | integer | Number of messages user interacted with |
+
+### S3 Path Structure
+
+```
+s3://bucket-name/metrics/AWSLogs/{account_id}/QDeveloperLogs/by_user_analytic/{region}/2025/{month:02d}/file.csv
+```
+
+**Path Components:**
+- `bucket-name`: S3 bucket containing analytics data
+- `account_id`: AWS account ID (e.g., 506314646276)
+- `region`: AWS region (e.g., us-east-1)
+- `month`: Two-digit month (01-12)
+
+### Output Format
+
+Console output displays user statistics in descending order by messages sent:
+
+```
+Message Count Summary by User:
+----------------------------------------------------------------------
+User: user-123
+Messages Sent: 45
+Messages Interacted: 32
+----------------------------------------------------------------------
+```
+
+## Error Codes
+
+| Exit Code | Description |
+|-----------|-------------|
+| 0 | Success |
+| 1 | AWS credentials not configured or invalid |
+| 1 | Missing required bucket name |
+
+## Environment Variables
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| AWS_PROFILE | AWS profile name | Optional |
+| AWS_ACCESS_KEY_ID | AWS access key | Optional* |
+| AWS_SECRET_ACCESS_KEY | AWS secret key | Optional* |
+| AWS_DEFAULT_REGION | Default AWS region | Optional |
+
+*Required if not using AWS CLI or IAM roles</content>
+    
+
+  </file>
+</repository_files>
+<statistics>
+  <total_files>7</total_files>
+  <total_chars>30002</total_chars>
+  <total_tokens>0</total_tokens>
+  <generated_at>2025-09-04 09:09:13</generated_at>
+</statistics>
+</repository>

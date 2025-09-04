@@ -155,6 +155,10 @@ Add debug output by modifying the script:
 print(f"Processing file: {obj['Key']}")
 ```
 
+## Disclaimer
+
+⚠️ **Important**: This tool is provided "AS IS" for educational and analytical purposes. Users are solely responsible for AWS costs, data security, compliance, and proper usage. See [DISCLAIMER.md](DISCLAIMER.md) for full terms.
+
 ## Script Structure
 
 - `check_aws_access()`: Validates AWS credentials
